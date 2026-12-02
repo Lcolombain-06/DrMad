@@ -52,18 +52,17 @@
     -->
 
     <!-- version avec filtre multi-critères -->
-    <table>
-      <tbody>
-      <tr>
-        <th>Nom</th><th>Prix</th>
-      </tr>
-      <tr v-for="(virus, index) in filterViruses" :key="index">
-        <td>{{virus.name}}</td>
-        <td>{{virus.price}}</td>
-      </tr>
-      </tbody>
-    </table>
-
+    <CheckedList :data="filterViruses"
+                 :fields="['name', 'price']"
+                 item-check
+                 :item-button="{show: true, text:'Info'}"
+                 :list-button="{show: true, text:'Select'}"
+                 :checked="checked"
+                 @checked-changed="changeSelection($event)"
+                 @item-button-clicked="showVirusInfos($event)"
+                 @list-button-clicked="showVirusNames()"
+    >
+    </CheckedList>
   </div>
 </template>
 
@@ -71,7 +70,8 @@
 /* ***************************
   IMPORTS
  *************************** */
-import {ref, computed} from "vue"
+import CheckedList from "@/components/CheckedList.vue";
+import {ref, computed, watch} from "vue"
 import {useShopStore} from "@/stores/shop.js";
 
 /* ***************************
@@ -84,10 +84,27 @@ const stockFilter = ref(true)
 const filterPriceActive = ref(false)
 const filterNameActive = ref(false)
 const filterStockActive = ref(false)
+const selected = ref([])
 
 /* ***************************
   COMPUTED
  *************************** */
+const checked = computed(() => {
+  let tab = []
+  filterViruses.value.forEach(v => {
+    // find the index of virus v in this.viruses
+    let idx = shopStore.viruses.findIndex(el => el == v)
+    // if idx is in selected, push true, else push false
+    if (selected.value.includes(idx)) {
+      tab.push(true)
+    }
+    else {
+      tab.push(false)
+    }
+  })
+  return tab
+})
+
 const filterVirusesByPrice = computed(() => {
   // active filter => get filtered list
   if (filterPriceActive.value) {
@@ -135,6 +152,56 @@ const filterViruses = computed(() => {
     if (stockFilter.value) list = list.filter(v => v.stock > 0)
   }
   return list
+})
+
+/* ***************************
+  FUNCTIONS
+ *************************** */
+function changeSelection(idx) {
+  // get the virus in the filtered list
+  let v = filterViruses.value[idx]
+  // search its index in this.viruses
+  let i = shopStore.viruses.findIndex(el => el === v)
+  // if i is in selected, remove it
+  let j = selected.value.findIndex(el => el === i)
+  if (j !== -1) {
+    selected.value.splice(j,1)
+  }
+  else {
+    selected.value.push(i)
+  }
+}
+
+function showVirusInfos(idx) {
+  let v = filterViruses.value[idx]
+  let msg = v.name+ ", stock = "+v.stock+", for sell = "+v.sold
+  alert(msg)
+}
+
+function showVirusNames() {
+  let msg = ""
+  selected.value.forEach(idx => {
+    msg += shopStore.viruses[idx].name+" "
+  })
+  alert(msg)
+}
+
+/* ***************************
+  WATCHERS
+ *************************** */
+/* Pour supprimer de selected les virus sélectionnés non présents dans la liste
+   filtrée, il faut pouvoir déclencher un traitement lorsque cette dernière change.
+   Or, elle est du type computed et ne permet donc pas de modifier en même temps
+   selected. Cette dernière ne peut pas être elle-même computed puisque son contenu
+   doit pouvoir être mis à jour via la fonction changeSelection()
+   La solution la plus simple consiste à utiliser un watcher (exceptionnellement)
+   pour surveiller l'état de filterViruses et s'il change, modifier éventuellement selected.
+ */
+watch(filterViruses, () => {
+  selected.value = selected.value.filter(idx => {
+    let v = shopStore.viruses[idx]
+    return filterViruses.value.find(el => el === v)
+  })
 })
 
 </script>
