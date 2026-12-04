@@ -21,14 +21,15 @@ import bcrypt from "bcryptjs"
 function shopLogin(data) {
   if ((!data.login) || (!data.password)) return {error: 1, status: 404, data: 'aucun login/pass fourni'}
 
-  // pour simplifier : test uniquement le login
+  // Test du login
   let user = shopusers.find(e => e.login === data.login)
-  if (!user) return {error: 1, status: 404, data: 'login/pass incorrect1'}
+  if (!user) return {error: 1, status: 404, data: 'login/pass incorrect'}
 
+  // Test du mot de passe
   let password = data.password
   let result = bcrypt.compareSync(password, user.password);
   if(!result){
-    return { error: 1, status: 404, data: 'login/pass incorrect2' }
+    return { error: 1, status: 404, data: 'login/pass incorrect' }
   }
   // générer un uuid de session pour l'utilisateur si non existant
   if (!user.session) {
