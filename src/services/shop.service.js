@@ -50,7 +50,40 @@ async function getAllViruses() {
   return response
 }
 
+
+async function getBasketFromLocalSource(userId) {
+  return LocalSource.getBasket({ userId })
+}
+
+async function getBasket(userId) {
+  let response = null
+  try {
+    response = await getBasketFromLocalSource(userId)
+  }
+  catch (err) {
+    response = { error: 1, status: 404, data: 'erreur réseau, impossible de récupérer le panier' }
+  }
+  return response
+}
+
+async function updateBasketFromLocalSource(userId, basket) {
+  return LocalSource.updateBasket({ userId, basket })
+}
+
+async function updateBasket(userId, basket) {
+  let response = null
+  try {
+    response = await updateBasketFromLocalSource(userId, basket)
+  }
+  catch (err) {
+    response = { error: 1, status: 404, data: 'erreur réseau, impossible de mettre à jour le panier' }
+  }
+  return response
+}
+
 export default {
   shopLogin,
-  getAllViruses
+  getAllViruses,
+  getBasket,
+  updateBasket
 }

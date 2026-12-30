@@ -18,24 +18,27 @@
           v-if="itemAmount"
           type="number"
           min="1"
-          v-model.number="amounts[index]"
+          v-model.number="amounts[indexRow]"
           style="width: 50px; margin-right: 8px;"
       />
 
       <!-- Bouton par ligne -->
-      <button v-if="itemButton && itemButton.show" color="grey" @click="$emit('item-button-clicked',indexRow)">{{itemButton.text}}</button>
+      <button v-if="itemButton && itemButton.show" color="grey" @click="onItemButtonClick(indexRow)">{{itemButton.text}}</button>
     </p>
 
     <!-- Bouton global en bas de liste -->
-    <button v-if="listButton && listButton.show" color="green" @click="$emit('list-button-clicked')">{{listButton.text}}</button>
+    <button v-if="listButton && listButton.show" color="green" @click="onListButtonClick">{{listButton.text}}</button>
   </div>
 </template>
 
 <script setup>
+
 /* ***************************
   PROPS
  *************************** */
-defineProps({
+import {ref, watch} from "vue";
+
+const props = defineProps({
   data: Array, // les données sources
   fields: Array, // le tableau contenant le nom des champs à afficher
   itemCheck: Boolean, // s'il y a des case à cocher
