@@ -22,6 +22,7 @@ const titles = ref ([
   {text:'Shop Login', color: 'green'},
   {text:'Virus', color: 'blue'},
   {text:'Compte bancaire', color: 'red'},
+  {text:'Mes commandes', color: 'orange' }
 ])
 
 /* ***************************
@@ -32,10 +33,13 @@ function goTo(index) {
     router.push('/shop/login')
   }
   else if (index === 1) {
-    router.push('/shop/items')
+    router.push('/shop/buy')
   }
   else if (index === 2) {
     router.push('/bank/account')
+  }
+  else if (index === 3) {
+    router.push('/shop/orders')
   }
 }
 
