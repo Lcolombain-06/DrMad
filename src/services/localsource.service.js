@@ -82,9 +82,52 @@ function getAccountTransactions(number) {
   return {error: 0, status: 200, data: trans}
 }
 
+function createOrder(data) {
+  if ((!data) || (!data.userId) || (!data.order)) {
+    return { error: 1, status: 400, data: 'données manquantes pour créer la commande' }
+  }
+  let user = shopusers.find(e => e._id === data.userId)
+  if (!user) return { error: 1, status: 404, data: 'utilisateur inconnu' }
+
+  // Initialise le tableau orders si inexistant
+  if (!user.orders) user.orders = []
+
+  // Crée la nouvelle commande avec un identifiant unique et le statut en attente
+  const newOrder = {
+    _id: crypto.randomUUID(),
+    date: new Date().toISOString(),
+    items: JSON.parse(JSON.stringify(data.order.items)),
+    total: data.order.total,
+    status: 'waiting_payment'
+  }
+
+  user.orders.push(newOrder)
+  // Vide le panier de l'utilisateur après création de la commande
+  user.basket = { items: [] }
+
+  return { error: 0, status: 200, data: JSON.parse(JSON.stringify(newOrder)) }
+}
+
+function payOrder(data) {
+  if ((!data) || (!data.userId) || (!data.orderId)) {
+    return { error: 1, status: 400, data: 'données manquantes pour le paiement' }
+  }
+  let user = shopusers.find(e => e._id === data.userId)
+  if (!user) return { error: 1, status: 404, data: 'utilisateur inconnu' }
+  if (!user.orders) return { error: 1, status: 404, data: 'aucune commande trouvée' }
+
+  let order = user.orders.find(o => o._id === data.orderId)
+  if (!order) return { error: 1, status: 404, data: 'commande inconnue' }
+
+  order.status = 'finalized'
+  return { error: 0, status: 200, data: JSON.parse(JSON.stringify(order)) }
+}
+
 export default{
   shopLogin,
   getAllViruses,
   getAccountAmount,
   getAccountTransactions,
+  createOrder,
+  payOrder
 }

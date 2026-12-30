@@ -81,9 +81,41 @@ async function updateBasket(userId, basket) {
   return response
 }
 
+async function createOrderFromLocalSource(userId, order) {
+  return LocalSource.createOrder({ userId, order })
+}
+
+async function createOrder(userId, order) {
+  let response = null
+  try {
+    response = await createOrderFromLocalSource(userId, order)
+  }
+  catch (err) {
+    response = { error: 1, status: 404, data: 'erreur réseau, impossible de créer la commande' }
+  }
+  return response
+}
+
+async function payOrderFromLocalSource(userId, orderId) {
+  return LocalSource.payOrder({ userId, orderId })
+}
+
+async function payOrder(userId, orderId) {
+  let response = null
+  try {
+    response = await payOrderFromLocalSource(userId, orderId)
+  }
+  catch (err) {
+    response = { error: 1, status: 404, data: 'erreur réseau, impossible de payer la commande' }
+  }
+  return response
+}
+
 export default {
   shopLogin,
   getAllViruses,
   getBasket,
-  updateBasket
+  updateBasket,
+  createOrder,
+  payOrder
 }

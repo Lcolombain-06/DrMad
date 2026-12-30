@@ -69,6 +69,42 @@ export const useShopStore = defineStore('shop', () => {
     }
   }
 
+  async function createOrder(total) {
+  if (!shopUser.value) return null
+  const orderData = {
+    items: basket.value.items,
+    total: total
+  }
+  let response = await ShopService.createOrder(shopUser.value._id, orderData)
+  if (response.error === 0) {
+    // On s'assure que shopUser.orders existe et on y ajoute la commande
+    if (!shopUser.value.orders) shopUser.value.orders = []
+    shopUser.value.orders.push(response.data)
+    // On vide le panier local du store
+    basket.value = { items: [] }
+    return response.data
+  } else {
+    console.log(response.data)
+    return null
+  }
+}
+
+async function payOrder(orderId) {
+    if (!shopUser.value) return null
+    let response = await ShopService.payOrder(shopUser.value._id, orderId)
+    if (response.error === 0) {
+      // Met à jour le statut de la commande dans shopUser.orders
+      const order = shopUser.value.orders?.find(o => o._id === orderId)
+      if (order) {
+        order.status = response.data.status
+      }
+      return response.data
+    } else {
+      console.log(response.data)
+      return null
+    }
+  }
+
   return { 
     viruses, 
     shopUser, 
@@ -78,6 +114,8 @@ export const useShopStore = defineStore('shop', () => {
     getBasket, 
     addItemToBasket, 
     removeItemFromBasket, 
-    clearBasket 
+    clearBasket,
+    createOrder,
+    payOrder
   }
 })

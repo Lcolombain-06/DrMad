@@ -77,18 +77,22 @@ function onListButtonClick() {
   if (props.itemAmount) {
     // Construit un tableau de couples { index, amount } uniquement pour les items cochés
     const selected = []
-    props.checked.forEach((isChecked, index) => {
-      if (isChecked) {
-        selected.push({ index: index, amount: amounts.value[index] || 1 })
-      }
-    })
+    if (props.checked) {
+      props.checked.forEach((isChecked, index) => {
+        if (isChecked) {
+          selected.push({ index: index, amount: amounts.value[index] || 1 })
+        }
+      })
+    }
     emit('list-button-clicked', selected)
   } else {
     // Envoie la liste des indices sélectionnés (utile pour d'autres listes si besoin)
     const selected = []
-    props.checked.forEach((isChecked, index) => {
-      if (isChecked) selected.push(index)
-    })
+    if (props.checked) {
+      props.checked.forEach((isChecked, index) => {
+        if (isChecked) selected.push(index)
+      })
+    }
     emit('list-button-clicked', selected)
   }
 }
